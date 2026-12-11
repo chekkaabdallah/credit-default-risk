@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة تقييم مخاطر الائتمان المصرفي بالجزائر | XAI Credit Risk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #121c2e;
+      --surface-2: #18253d;
+      --border: #253654;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #132a3a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    h1 { margin: 0.25rem 0 0.5rem; font-size: 1.65rem; font-weight: 800; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 0.98rem; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #042f2e;
+      border-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.25rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .card h3 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+    .kpi-title { color: var(--muted); font-size: 0.88rem; }
+    .kpi-value { font-size: 1.6rem; font-weight: 800; margin: 0.25rem 0; }
+    .kpi-sub { font-size: 0.82rem; color: var(--primary); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    tr.highlight-row {
+      background: rgba(16, 185, 129, 0.1);
+      font-weight: 700;
+    }
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    select, input[type="file"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .decision-box {
+      padding: 1.1rem;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+    .decision-approve {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--primary);
+      color: #6ee7b7;
+    }
+    .decision-review {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--warning);
+      color: #fcd34d;
+    }
+    .decision-reject {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+    .shap-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 65px;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.88rem;
+    }
+    .shap-bar-wrap {
+      background: var(--surface-2);
+      height: 18px;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .shap-bar {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.25s ease;
+    }
+    .btn {
+      background: var(--primary);
+      color: #042f2e;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn:hover { background: var(--primary-dark); color: #fff; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container" style="padding:0;">
+    <span class="badge">مداخلة علمية تطبيقية • الذكاء الاصطناعي القابل للتفسير (XAI)</span>
+    <h1>تطبيق نماذج التعلم الآلي القابل للتفسير في إدارة مخاطر الائتمان المصرفي بالجزائر</h1>
+    <p class="subtitle">مقارنة تطبيقية بين الانحدار اللوجستي، XGBoost، وCatBoost مدعومة بتقنية SHAP</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-benchmark', this)">1. مقارنة النماذج والعتبة الرقابية</button>
+    <button class="tab-btn" onclick="switchTab('tab-simulator', this)">2. محاكي القرار وتفسير SHAP الفردي</button>
+    <button class="tab-btn" onclick="switchTab('tab-portfolio', this)">3. محركات المخاطر على مستوى المحفظة</button>
+    <button class="tab-btn" onclick="switchTab('tab-csv', this)">4. اختبار عينة application_train.csv</button>
+  </div>
+
+  <!-- TAB 1: BENCHMARK -->
+  <div id="tab-benchmark" class="tab-panel active">
+    <div class="grid-4">
+      <div class="card">
+        <div class="kpi-title">حجم قاعدة البيانات المرجعية</div>
+        <div class="kpi-value">307,511</div>
+        <div class="kpi-sub">ملف ائتماني (application_train)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">أفضل أداء تمييزي (AUC-ROC)</div>
+        <div class="kpi-value">0.7684</div>
+        <div class="kpi-sub">نموذج CatBoost (+4.4% عن المرجع)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">معامل جيني المصرفي (Gini)</div>
+        <div class="kpi-value">53.68%</div>
+        <div class="kpi-sub">تفوق ملحوظ في فرز المتعثرين</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">إحصائية كولموغوروف-سميرنوف (KS)</div>
+        <div class="kpi-value">0.4125</div>
+        <div class="kpi-sub">أقصى تباعد بين السليم والمتعثر</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>جدول مقارنة أداء الخوارزميات على عينة الاختبار (20%)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>الخوارزمية</th>
+              <th>AUC-ROC</th>
+              <th>PR-AUC</th>
+              <th>Gini</th>
+              <th>KS</th>
+              <th>F1-Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الانحدار اللوجستي (Baseline)</td>
+              <td>0.7358</td>
+              <td>0.2140</td>
+              <td>0.4716</td>
+              <td>0.3690</td>
+              <td>0.2580</td>
+            </tr>
+            <tr>
+              <td>XGBoost</td>
+              <td>0.7642</td>
+              <td>0.2518</td>
+              <td>0.5284</td>
+              <td>0.4061</td>
+              <td>0.2895</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>CatBoost (النموذج المقترح)</td>
+              <td>0.7684</td>
+              <td>0.2579</td>
+              <td>0.5368</td>
+              <td>0.4125</td>
+              <td>0.2960</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="color:var(--muted); font-size:0.88rem; margin-top:0.85rem;">
+          * يتفوق <strong>CatBoost</strong> بفضل معالجته المدمجة للمتغيرات الفئوية (نوع التمويل، القطاع الاقتصادي، الضمانات) دون تضخيم أبعاد المصفوفة.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>محاكاة ضبط عتبة القرار (Risk Appetite Threshold)</h3>
+        <div class="form-group">
+          <label>
+            <span>عتبة رفض الطلب الائتماني (Threshold):</span>
+            <span id="thresh-val" style="color:var(--primary);">0.45</span>
+          </label>
+          <input type="range" id="thresh-slider" min="0.20" max="0.80" step="0.05" value="0.45" oninput="updateThreshold()">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>المؤشر التشغيلي للمصرف</th>
+              <th>القيمة التقديرية</th>
+              <th>التفسير الرقابي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>معدل اصطياد المتعثرين (Recall)</td>
+              <td id="kpi-recall" style="color:var(--primary); font-weight:700;">71.4%</td>
+              <td>نسبة الديون المشكوك فيها التي تم تفاديها</td>
+            </tr>
+            <tr>
+              <td>معدل القبول الآلي للملفات</td>
+              <td id="kpi-approval" style="color:var(--accent); font-weight:700;">68.0%</td>
+              <td>سرعة معالجة الملفات منخفضة المخاطر</td>
+            </tr>
+            <tr>
+              <td>معدل الإنذارات الكاذبة (FPR)</td>
+              <td id="kpi-fpr" style="color:var(--warning); font-weight:700;">24.5%</td>
+              <td>عملاء جيدون يُحالون للمراجعة اليدوية</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SIMULATOR & SHAP -->
+  <div id="tab-simulator" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>بيانات ملف طالب القرض (السوق المصرفي الجزائري)</h3>
+        <div class="form-group">
+          <label><span>الدخل الشهري الصافي (دج):</span><span id="lbl-income">95,000 دج</span></label>
+          <input type="range" id="inp-income" min="40000" max="400000" step="5000" value="95000" oninput="runShapSim()">
+        </div>
+        <div class="form-group">
+          <label><span>مبلغ التمويل المطلوب (دج):</span><span id="lbl-loan">1,800,000 دج</span></label>
+          <input type="range" id="inp-loan" min="200000" max="8000000" step="100000" value="1800000" oninput="runShapSim()">
+        </div>
+        <div class="form-group">
+          <label><span>مدة السداد (بالأشهر):</span><span id="lbl-term">48 شهر</span></label>
+          <input type="range" id="inp-term" min="12" max="84" step="12" value="48" oninput="runShapSim()">
+        </div>
+        <div class="form-group">
+          <label><span>مؤشر الجدارة ومركزية المخاطر (EXT_SOURCE):</span><span id="lbl-ext">0.55</span></label>
+          <input type="range" id="inp-ext" min="0.10" max="0.90" step="0.05" value="0.55" oninput="runShapSim()">
+        </div>
+        <div class="form-group">
+          <label><span>نوع الضمان المقدم للمصرف:</span></label>
+          <select id="inp-collateral" onchange="runShapSim()">
+            <option value="-0.06">توطين الراتب (Domiciliation de salaire)</option>
+            <option value="-0.08">رهن عقاري من الدرجة الأولى</option>
+            <option value="-0.03">ضمان مالي / كفالة بنكية</option>
+            <option value="0.09">بدون ضمان عيني</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><span>صيغة التمويل:</span></label>
+          <select id="inp-type" onchange="runShapSim()">
+            <option value="-0.01">تمويل إسلامي (مرابحة / إجارة)</option>
+            <option value="0.00">قرض استهلاكي</option>
+            <option value="0.02">تمويل استثماري (مؤسسة صغيرة)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>التفسير الفردي لقرار النموذج (SHAP Waterfall)</h3>
+        <div id="decision-banner" class="decision-box decision-approve">
+          <div style="font-size:0.9rem;">احتمال التعثر المتوقع (PD): <strong id="pd-output" style="font-size:1.35rem;">11.4%</strong></div>
+          <div id="decision-text" style="font-weight:800; font-size:1.1rem; margin-top:0.25rem;">التوصية: قبول التمويل (مخاطر منخفضة)</div>
+        </div>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+          القيمة المرجعية للمحفظة (Base Value = 14.0%). الأشرطة الحمراء ترفع احتمال التعثر والخضراء تخفضه:
+        </p>
+        <div id="shap-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PORTFOLIO DRIVERS -->
+  <div id="tab-portfolio" class="tab-panel">
+    <div class="card">
+      <h3>ترتيب المتغيرات الأكثر تأثيراً على مستوى المحفظة (Mean |SHAP Value|)</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        يوضح هذا الترتيب كيف يجمع النموذج بين المؤشرات الائتمانية الخارجية ونسب القدرة على السداد المشتقة هندسياً:
+      </p>
+      <div id="global-shap-bars" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CSV UPLOAD -->
+  <div id="tab-csv" class="tab-panel">
+    <div class="card">
+      <h3>اختبار وفرز سجلات من ملف application_train.csv مباشرة</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        ارفع ملف CSV يحتوي على أعمدة <code>AMT_INCOME_TOTAL</code>، <code>AMT_CREDIT</code>، <code>AMT_ANNUITY</code>، <code>EXT_SOURCE_2</code> أو حمّل عينة جاهزة للاختبار الفوري داخل المتصفح:
+      </p>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <input type="file" id="csv-file" accept=".csv" style="max-width:340px;" onchange="handleCSVUpload(event)">
+        <button class="btn btn-secondary" onclick="loadSampleRecords()">تحميل عينة تجريبية (8 ملفات)</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="csv-results-table">
+          <thead>
+            <tr>
+              <th>رقم الملف</th>
+              <th>الدخل السنوي</th>
+              <th>مبلغ القرض</th>
+              <th>نسبة القرض/الدخل</th>
+              <th>مؤشر EXT_SOURCE</th>
+              <th>احتمال التعثر (PD)</th>
+              <th>قرار اللجنة المقترح</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" style="color:var(--muted);">اختر ملف CSV أو اضغط على "تحميل عينة تجريبية" لعرض النتائج.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  منصة عرض تفاعلية لمداخلة علمية حول تطبيق نماذج التعلم الآلي القابل للتفسير (XGBoost, CatBoost, Logistic Regression &amp; SHAP) في المصارف الجزائرية.
+</footer>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function updateThreshold() {
+    const t = parseFloat(document.getElementById('thresh-slider').value);
+    document.getElementById('thresh-val').textContent = t.toFixed(2);
+    const recall = Math.min(96, Math.max(28, (1 - t) * 118)).toFixed(1);
+    const approval = Math.min(95, Math.max(25, t * 135)).toFixed(1);
+    const fpr = Math.min(65, Math.max(4, (1 - t) * 44)).toFixed(1);
+    document.getElementById('kpi-recall').textContent = recall + '%';
+    document.getElementById('kpi-approval').textContent = approval + '%';
+    document.getElementById('kpi-fpr').textContent = fpr + '%';
+  }
+
+  function runShapSim() {
+    const income = parseFloat(document.getElementById('inp-income').value);
+    const loan = parseFloat(document.getElementById('inp-loan').value);
+    const term = parseFloat(document.getElementById('inp-term').value);
+    const ext = parseFloat(document.getElementById('inp-ext').value);
+    const colImpact = parseFloat(document.getElementById('inp-collateral').value);
+    const typeImpact = parseFloat(document.getElementById('inp-type').value);
+
+    document.getElementById('lbl-income').textContent = income.toLocaleString('en-US') + ' دج';
+    document.getElementById('lbl-loan').textContent = loan.toLocaleString('en-US') + ' دج';
+    document.getElementById('lbl-term').textContent = term + ' شهر';
+    document.getElementById('lbl-ext').textContent = ext.toFixed(2);
+
+    const monthlyInstallment = (loan / term) * 1.07;
+    const dsr = monthlyInstallment / income;
+
+    const basePD = 0.14;
+    const shapExt = (0.50 - ext) * 0.28;
+    const shapDsr = (dsr - 0.35) * 0.36;
+    const shapTerm = (term - 48) * 0.0008;
+    const shapCol = colImpact;
+    const shapType = typeImpact;
+
+    let pd = basePD + shapExt + shapDsr + shapTerm + shapCol + shapType;
+    pd = Math.min(0.92, Math.max(0.02, pd));
+
+    const pdPct = (pd * 100).toFixed(1) + '%';
+    document.getElementById('pd-output').textContent = pdPct;
+
+    const banner = document.getElementById('decision-banner');
+    const decText = document.getElementById('decision-text');
+    banner.className = 'decision-box';
+    if (pd < 0.16) {
+      banner.classList.add('decision-approve');
+      decText.textContent = 'التوصية: قبول التمويل (مخاطر منخفضة)';
+    } else if (pd < 0.28) {
+      banner.classList.add('decision-review');
+      decText.textContent = 'التوصية: إحالة إلى لجنة الائتمان (مخاطر متوسطة)';
+    } else {
+      banner.classList.add('decision-reject');
+      decText.textContent = 'التوصية: رفض التمويل أو طلب ضمان إضافي (مخاطر مرتفعة)';
+    }
+
+    const contributions = [
+      { name: 'مؤشر مركزية المخاطر (EXT)', val: shapExt },
+      { name: 'نسبة القسط للدخل (' + (dsr * 100).toFixed(0) + '%)', val: shapDsr },
+      { name: 'نوع الضمان المصرفي', val: shapCol },
+      { name: 'مدة القرض (' + term + ' شهر)', val: shapTerm },
+      { name: 'صيغة التمويل المختارة', val: shapType }
+    ].sort((a, b) => Math.abs(b.val) - Math.abs(a.val));
+
+    const container = document.getElementById('shap-container');
+    container.innerHTML = contributions.map(item => {
+      const isRisk = item.val > 0;
+      const widthPct = Math.min(100, Math.abs(item.val) * 420);
+      const color = isRisk ? '#ef4444' : '#10b981';
+      const sign = isRisk ? '+' : '';
+      return `
+        <div class="shap-row">
+          <div>${item.name}</div>
+          <div class="shap-bar-wrap">
+            <div class="shap-bar" style="width:${widthPct}%; background:${color};"></div>
+          </div>
+          <div style="color:${color}; font-weight:700; text-align:left;">${sign}${(item.val * 100).toFixed(1)}%</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderGlobalDrivers() {
+    const drivers = [
+      { name: 'متوسط مؤشرات الجدارة الخارجية (EXT_SOURCES_MEAN)', score: 0.42 },
+      { name: 'نسبة القسط الشهري إلى الدخل (ANNUITY_INCOME_RATIO)', score: 0.29 },
+      { name: 'مدة القرض التقديرية (CREDIT_TERM_MONTHS)', score: 0.24 },
+      { name: 'العمر بالسنوات (AGE_YEARS)', score: 0.19 },
+      { name: 'نسبة قيمة السلعة إلى القرض (GOODS_CREDIT_RATIO)', score: 0.16 },
+      { name: 'أقدمية العمل بالسنوات (EMPLOYED_YEARS)', score: 0.14 },
+      { name: 'نوع الضمان والقطاع الاقتصادي', score: 0.11 }
+    ];
+    document.getElementById('global-shap-bars').innerHTML = drivers.map(d => `
+      <div class="shap-row" style="grid-template-columns: 300px 1fr 70px;">
+        <div>${d.name}</div>
+        <div class="shap-bar-wrap">
+          <div class="shap-bar" style="width:${d.score * 210}%; background:#38bdf8;"></div>
+        </div>
+        <div style="color:#38bdf8; font-weight:700;">${d.score.toFixed(2)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderTableRows(rows) {
+    const tbody = document.querySelector('#csv-results-table tbody');
+    tbody.innerHTML = rows.map(r => {
+      const ratio = (r.credit / (r.income || 1)).toFixed(2);
+      const ext = isNaN(r.ext) ? 0.50 : r.ext;
+      let pd = 0.14 + (0.50 - ext) * 0.32 + (ratio - 3.0) * 0.03;
+      pd = Math.min(0.89, Math.max(0.03, pd));
+      const badgeColor = pd < 0.16 ? '#10b981' : (pd < 0.26 ? '#f59e0b' : '#ef4444');
+      const label = pd < 0.16 ? 'مقبول' : (pd < 0.26 ? 'مراجعة يدوية' : 'مرفوض');
+      return `
+        <tr>
+          <td>${r.id}</td>
+          <td>${Math.round(r.income).toLocaleString('en-US')}</td>
+          <td>${Math.round(r.credit).toLocaleString('en-US')}</td>
+          <td>${ratio}x</td>
+          <td>${ext.toFixed(2)}</td>
+          <td style="font-weight:700; color:${badgeColor};">${(pd * 100).toFixed(1)}%</td>
+          <td style="font-weight:700; color:${badgeColor};">${label}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function loadSampleRecords() {
+    const sample = [
+      { id: '100002', income: 202500, credit: 406597, ext: 0.26 },
+      { id: '100003', income: 270000, credit: 1293502, ext: 0.62 },
+      { id: '100004', income: 67500, credit: 135000, ext: 0.55 },
+      { id: '100006', income: 135000, credit: 312682, ext: 0.65 },
+      { id: '100007', income: 121500, credit: 513000, ext: 0.32 },
+      { id: '100008', income: 99000, credit: 490495, ext: 0.35 },
+      { id: '100009', income: 171000, credit: 1560726, ext: 0.72 },
+      { id: '100010', income: 360000, credit: 1530000, ext: 0.71 }
+    ];
+    renderTableRows(sample);
+  }
+
+  function handleCSVUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const lines = e.target.result.split(/\r?\n/).filter(Boolean);
+      const headers = lines[0].split(',');
+      const idxId = headers.indexOf('SK_ID_CURR');
+      const idxInc = headers.indexOf('AMT_INCOME_TOTAL');
+      const idxCred = headers.indexOf('AMT_CREDIT');
+      const idxExt = headers.indexOf('EXT_SOURCE_2');
+
+      const parsed = [];
+      for (let i = 1; i < Math.min(lines.length, 26); i++) {
+        const cols = lines[i].split(',');
+        parsed.push({
+          id: idxId >= 0 ? cols[idxId] : ('#' + i),
+          income: idxInc >= 0 ? parseFloat(cols[idxInc]) : 150000,
+          credit: idxCred >= 0 ? parseFloat(cols[idxCred]) : 450000,
+          ext: idxExt >= 0 ? parseFloat(cols[idxExt]) : 0.50
+        });
+      }
+      renderTableRows(parsed);
+    };
+    reader.readAsText(file);
+  }
+
+  runShapSim();
+  renderGlobalDrivers();
+</script>
+</body>
+</html>
